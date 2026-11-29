@@ -148,7 +148,6 @@ fun HereMapView(
             // 下の loadScene は state のデザインを読むので、その前に揃えておく。
             controller.mapDesignType = state.mapDesignType
             controller.setMapDesignTypeChangeListener(state::onMapDesignTypeChange)
-            cameraRestriction?.let { controller.setCameraRestriction(it) }
 
             holderRef.value = controller.holder
             controllerRef.value = controller
@@ -230,6 +229,7 @@ fun HereMapView(
         // For now, assuming content relates to overlay definitions.
         style = style,
         onStyleDiagnostics = onStyleDiagnostics,
+        cameraRestriction = cameraRestriction,
         content = content, // This might need adjustment based on how overlays are handled
     )
 }
