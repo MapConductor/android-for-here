@@ -88,24 +88,33 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.common.java8)
 
-    // libs
-    compileOnly(
+    // HERE SDK。compileOnly なので POM には載らない ── Explore か Navigate か、
+    // どの版かはアプリ側が決めて自分で入れる。
+    //
+    // 認証情報（HERESDKArtifactoryUsername / Password）があれば HERE の Artifactory
+    // から取る。無ければ従来どおり、ルートの libs/ に手で置いた .aar を読む。
+    // HERE のアカウントが無い人でも、.aar さえあれば組めるように。
+    //
+    // mock（here-sdk-explore-mock）は使わない。CI でも本物の .aar が取れるようになり、
+    // 単体テストは HERE のクラスに触れていないので、要る場面が無い。
+    val hereArtifactory =
+        !providers.gradleProperty("HERESDKArtifactoryUsername").orNull.isNullOrEmpty() &&
+            !providers.gradleProperty("HERESDKArtifactoryPassword").orNull.isNullOrEmpty()
+    val hereSdkFiles =
         fileTree(
             mapOf(
                 "dir" to rootDir.resolve("libs").toString(),
                 "include" to arrayOf("heresdk*.jar", "heresdk*.aar"),
             ),
-        ),
-    )
-    // 実機テスト（HereMapViewSaverTest）は MapScheme などを実行時に読むので、テスト APK には同梱する。
-    androidTestImplementation(
-        fileTree(
-            mapOf(
-                "dir" to rootDir.resolve("libs").toString(),
-                "include" to arrayOf("heresdk*.jar", "heresdk*.aar"),
-            ),
-        ),
-    )
+        )
+    if (hereArtifactory) {
+        compileOnly(libs.here.sdk.explore)
+        // 実機テスト（HereMapViewSaverTest）は MapScheme などを実行時に読むので、テスト APK には同梱する。
+        androidTestImplementation(libs.here.sdk.explore)
+    } else {
+        compileOnly(hereSdkFiles)
+        androidTestImplementation(hereSdkFiles)
+    }
     if (findProject(":android-sdk-compose") != null) {
         api(project(":android-sdk-compose"))
     } else {
