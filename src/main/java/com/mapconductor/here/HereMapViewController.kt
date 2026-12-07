@@ -1,14 +1,5 @@
 package com.mapconductor.here
 
-import com.mapconductor.core.circle.CIRCLE_TILE_LAYER_ID
-import com.mapconductor.core.map.CameraPaddingEmulation
-import com.mapconductor.core.map.MapPaddings
-import com.mapconductor.core.map.MapPaddingsInterface
-import com.mapconductor.core.circle.CircleTiler
-import com.mapconductor.core.circle.circleTileRasterLayerState
-import com.mapconductor.core.polygon.POLYGON_TILE_LAYER_ID
-import com.mapconductor.core.polygon.PolygonTiler
-import com.mapconductor.core.polygon.polygonTileRasterLayerState
 import HereMapDesignTypeChangeHandler
 import HereMapViewControllerInterface
 import com.here.sdk.core.Point2D
@@ -18,14 +9,20 @@ import com.here.sdk.gestures.LongPressListener
 import com.here.sdk.gestures.TapListener
 import com.here.sdk.mapview.MapCamera
 import com.here.sdk.mapview.MapCameraListener
+import com.mapconductor.core.circle.CIRCLE_TILE_LAYER_ID
 import com.mapconductor.core.circle.CircleCapableInterface
+import com.mapconductor.core.circle.CircleTiler
 import com.mapconductor.core.circle.OnCircleEventHandler
+import com.mapconductor.core.circle.circleTileRasterLayerState
 import com.mapconductor.core.controller.BaseMapViewController
 import com.mapconductor.core.features.GeoPointInterface
 import com.mapconductor.core.features.GeoRectBounds
 import com.mapconductor.core.groundimage.OnGroundImageEventHandler
+import com.mapconductor.core.map.CameraPaddingEmulation
 import com.mapconductor.core.map.MapCameraPosition
 import com.mapconductor.core.map.MapGesture
+import com.mapconductor.core.map.MapPaddings
+import com.mapconductor.core.map.MapPaddingsInterface
 import com.mapconductor.core.map.MapUISettings
 import com.mapconductor.core.map.MapUISettingsDiagnostics
 import com.mapconductor.core.marker.DefaultMarkerEventController
@@ -37,6 +34,9 @@ import com.mapconductor.core.marker.OnMarkerEventHandler
 import com.mapconductor.core.marker.StrategyMarkerController
 import com.mapconductor.core.marker.dispatchGeoMarkerClick
 import com.mapconductor.core.polygon.OnPolygonEventHandler
+import com.mapconductor.core.polygon.POLYGON_TILE_LAYER_ID
+import com.mapconductor.core.polygon.PolygonTiler
+import com.mapconductor.core.polygon.polygonTileRasterLayerState
 import com.mapconductor.core.polyline.OnPolylineEventHandler
 import com.mapconductor.core.polyline.POLYLINE_TILE_LAYER_ID
 import com.mapconductor.core.polyline.PolylineState

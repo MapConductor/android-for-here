@@ -48,16 +48,25 @@ android {
 
 dependencies {
     implementation(findProject(":android-for-here") ?: project(":"))
-    // HERE SDK: place heresdk-*.aar in the project root's libs/ directory.
-    // The SDK cannot be redistributed; download it from https://developer.here.com/
-    implementation(
-        fileTree(
-            mapOf(
-                "dir" to rootDir.resolve("libs").toString(),
-                "include" to arrayOf("heresdk*.jar", "heresdk*.aar"),
+    // HERE SDK: fetched from HERE's Artifactory when HERESDKArtifactoryUsername /
+    // HERESDKArtifactoryPassword are set (e.g. in ~/.gradle/gradle.properties).
+    // Otherwise, place heresdk-*.aar in the project root's libs/ directory.
+    // The SDK cannot be redistributed; get it from https://platform.here.com/
+    val hereArtifactory =
+        !providers.gradleProperty("HERESDKArtifactoryUsername").orNull.isNullOrEmpty() &&
+            !providers.gradleProperty("HERESDKArtifactoryPassword").orNull.isNullOrEmpty()
+    if (hereArtifactory) {
+        implementation(libs.here.sdk.explore)
+    } else {
+        implementation(
+            fileTree(
+                mapOf(
+                    "dir" to rootDir.resolve("libs").toString(),
+                    "include" to arrayOf("heresdk*.jar", "heresdk*.aar"),
+                ),
             ),
-        ),
-    )
+        )
+    }
 
     implementation(libs.androidx.activity.compose)
     implementation(platform(libs.androidx.compose.bom))

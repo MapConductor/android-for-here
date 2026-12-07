@@ -252,7 +252,9 @@ class HerePolygonOverlayRenderer(
     ): List<GeoPointInterface> =
         // 閉じる辺（末尾 → 先頭）も他の辺と同じく補間する（塗りと輪郭が同じネイティブポリゴン）。
         // geodesic は大圏、geodesic=false は緯度経度の線形補間（ポリラインの false と同じ線）。
-        densifyPolygonRing(points, geodesic).map { GeoPoint(latitude = it.latitude, longitude = normalizeLng(it.longitude)) }
+        densifyPolygonRing(points, geodesic).map {
+            GeoPoint(latitude = it.latitude, longitude = normalizeLng(it.longitude))
+        }
 
     private fun boundsOf(points: List<GeoPointInterface>): GeoRectBounds? {
         if (points.isEmpty()) return null

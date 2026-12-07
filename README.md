@@ -10,6 +10,45 @@ Even you use the wrapper API, but you can still access to the native HERE view i
 
 https://mapconductor.com/setup/android/here/
 
+### HERE SDK
+
+This library does not bundle the HERE SDK (`compileOnly`), so your app adds it itself.
+HERE distributes it from its Artifactory Maven repository; create the credentials under
+**Access manager > Access tokens** on the [HERE platform](https://platform.here.com/access/access-tokens)
+and put them in `~/.gradle/gradle.properties`:
+
+```properties
+HERESDKArtifactoryUsername=your_username
+HERESDKArtifactoryPassword=your_access_token
+```
+
+```kotlin
+// settings.gradle.kts
+dependencyResolutionManagement {
+    repositories {
+        maven {
+            url = uri("https://repo.platform.here.com/artifactory/here-sdk-android")
+            credentials {
+                username = providers.gradleProperty("HERESDKArtifactoryUsername").get()
+                password = providers.gradleProperty("HERESDKArtifactoryPassword").get()
+            }
+            content { includeGroup("com.here.here-sdk.java.bundles") }
+        }
+    }
+}
+
+// app/build.gradle.kts
+dependencies {
+    implementation("com.here.here-sdk.java.bundles:here-sdk-explore:4.28.2.0")
+}
+```
+
+Use `here-sdk-navigate` for the Navigate edition. Placing the downloaded `heresdk-*.aar` in `app/libs`
+still works as well. See [Integrate via Artifactory](https://docs.here.com/here-sdk/docs/android-integrate-here-sdk).
+
+To build this repository itself, the same two properties are enough; without them, place
+`heresdk-*.aar` in the root `libs/` directory.
+
 ### API key
 
 HERE needs **two** values, both read from `AndroidManifest.xml`:

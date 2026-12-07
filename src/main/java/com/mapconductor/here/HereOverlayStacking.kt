@@ -27,7 +27,10 @@ internal object HereOverlayStacking {
     fun rasterPriority(): MapLayerPriority = MapLayerPriorityBuilder().renderedBeforeLayer(RASTER_ANCHOR).build()
 
     /** GroundImage: "traffic_on_route" レイヤーの手前（ラスターより上、map item より下）。 */
-    fun groundImagePriority(): MapLayerPriority = MapLayerPriorityBuilder().renderedBeforeLayer(GROUND_IMAGE_ANCHOR).build()
+    fun groundImagePriority(): MapLayerPriority =
+        MapLayerPriorityBuilder()
+            .renderedBeforeLayer(GROUND_IMAGE_ANCHOR)
+            .build()
 
     /**
      * ポリゴンのタイル（SDK が描くラスター）: ポリゴンの帯の一番下。GroundImage のアンカー

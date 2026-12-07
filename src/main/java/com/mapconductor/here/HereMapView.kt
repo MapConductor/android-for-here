@@ -6,6 +6,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.node.Ref
 import androidx.compose.ui.platform.LocalContext
+import com.here.sdk.mapview.MapError
 import com.here.sdk.mapview.MapProjection as HereMapProjection
 import com.here.sdk.mapview.MapRenderMode
 import com.here.sdk.mapview.MapView
@@ -40,6 +41,7 @@ import com.mapconductor.here.raster.HereRasterLayerController
 import com.mapconductor.here.raster.HereRasterLayerOverlayRenderer
 import java.util.concurrent.atomic.AtomicBoolean
 import android.annotation.SuppressLint
+import android.util.Log
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.suspendCancellableCoroutine
 
@@ -148,7 +150,6 @@ fun HereMapView(
             // 下の loadScene は state のデザインを読むので、その前に揃えておく。
             controller.mapDesignType = state.mapDesignType
             controller.setMapDesignTypeChangeListener(state::onMapDesignTypeChange)
-            cameraRestriction?.let { controller.setCameraRestriction(it) }
 
             holderRef.value = controller.holder
             controllerRef.value = controller
@@ -179,6 +180,13 @@ fun HereMapView(
                 val resumed = AtomicBoolean(false)
 
                 controller.holder.mapView.mapScene.loadScene(state.mapDesignType.getValue()) { mapError ->
+                    // HERE SDK 4.28 から、読み込み中に MapView を破棄すると、待っていた
+                    // loadScene に OPERATION_CANCELLED が返るようになった（4.27 では返らない）。
+                    // 待ち手（この初期化）がもういないので、捨てる。
+                    if (mapError == MapError.OPERATION_CANCELLED && !cont.isActive) {
+                        Log.d(TAG, "loadScene cancelled after the map was discarded; ignored")
+                        return@loadScene
+                    }
                     if (mapError != null) {
                         throw Throwable("Loading map failed: mapError: " + mapError.name)
                     }
@@ -230,6 +238,7 @@ fun HereMapView(
         // For now, assuming content relates to overlay definitions.
         style = style,
         onStyleDiagnostics = onStyleDiagnostics,
+        cameraRestriction = cameraRestriction,
         content = content, // This might need adjustment based on how overlays are handled
     )
 }
@@ -302,3 +311,5 @@ private fun getGroundImageController(holder: HereViewHolder): HereGroundImageCon
         )
     return HereGroundImageController(renderer = renderer)
 }
+
+private const val TAG = "HereMapView"

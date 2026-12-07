@@ -31,19 +31,24 @@ jobs:
           echo "${{ secrets.GPG_PRIVATE_KEY }}" | base64 --decode > "$HOME/secring.gpg"
           gpg --batch --import "$HOME/secring.gpg"
 
-      - name: Fetch HERE SDK mock artifact
+      # HERE SDK は HERE の Artifactory から取る（settings.gradle.kts を参照）。
+      # 以前は MapConductor/here-sdk-mocks に置いた mock の jar（4.23.2.0 のまま
+      # 止まっていた）を落としていたが、いまは HERE が本物の .aar を Maven で
+      # 配っているので、catalog の hereSdk の版をそのまま使う。
+      - name: Configure HERE SDK Artifactory credentials
+        env:
+          HERE_USER: ${{ secrets.HERESDKArtifactoryUsername }}
+          HERE_PASSWORD: ${{ secrets.HERESDKArtifactoryPassword }}
         run: |
-          mkdir -p libs
-          target_path="libs/heresdk-explore-mock-4.23.2.0.210004.jar"
-          echo "Downloading HERE SDK mock artifact to $target_path"
-          curl --fail --show-error --silent --location \
-            -u "$GPR_USER:$GPR_TOKEN" \
-            -o "$target_path" \
-            "https://raw.githubusercontent.com/MapConductor/here-sdk-mocks/main/heresdk-explore-mock-4.23.2.0.210004.jar"
-          if [ ! -s "$target_path" ]; then
-            echo "Failed to download HERE SDK mock artifact"
+          if [ -z "$HERE_USER" ] || [ -z "$HERE_PASSWORD" ]; then
+            echo "::error::secrets HERESDKArtifactoryUsername / HERESDKArtifactoryPassword が設定されていません"
             exit 1
           fi
+          mkdir -p "$HOME/.gradle"
+          {
+            echo "HERESDKArtifactoryUsername=$HERE_USER"
+            echo "HERESDKArtifactoryPassword=$HERE_PASSWORD"
+          } >> "$HOME/.gradle/gradle.properties"
 
       - name: Build core and compose locally
         run: |
