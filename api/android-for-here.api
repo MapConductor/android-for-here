@@ -228,7 +228,7 @@ public final class com.mapconductor.here.HereViewInitOptions {
   public boolean equals(java.lang.Object);
   public com.mapconductor.here.HereViewInitOptions();
 }
-public final class com.mapconductor.here.HereViewScope extends com.mapconductor.compose.MapViewScope {
+public final class com.mapconductor.here.HereViewScope extends com.mapconductor.core.map.MapViewScope {
   public com.mapconductor.here.HereViewScope();
 }
 public final class com.mapconductor.here.HereViewState extends com.mapconductor.core.map.MapViewState<com.mapconductor.core.map.MapDesignTypeInterface<com.here.sdk.mapview.MapScheme>> implements com.mapconductor.here.HereViewStateInterface {
