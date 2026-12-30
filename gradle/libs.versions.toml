@@ -14,7 +14,7 @@ ktLint = "14.2.0"
 
 # HERE SDK。Maven Central には無く、HERE の Artifactory（要認証）から取る。
 # 集約ビルド（android-sdk）の catalog と同じ版にそろえる。
-hereSdk = "4.28.2.0"
+hereSdk = "4.29.0.0"
 
 junit = "4.13.2"
 junitVersion = "1.3.0"

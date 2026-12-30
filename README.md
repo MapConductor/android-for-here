@@ -39,7 +39,7 @@ dependencyResolutionManagement {
 
 // app/build.gradle.kts
 dependencies {
-    implementation("com.here.here-sdk.java.bundles:here-sdk-explore:4.28.2.0")
+    implementation("com.here.here-sdk.java.bundles:here-sdk-explore:4.29.0.0")
 }
 ```
 
